@@ -1,5 +1,3 @@
-Code:
-
 using System;
 using System.Security.Permissions;
 using Microsoft.SharePoint;
@@ -54,27 +52,110 @@ namespace Colpatria.Girese.ERGirese
             oXL = new Microsoft.Office.Interop.Excel.Application();
             oXL.Visible = false;
             oXL.DisplayAlerts = false;
-            string path = @"E:\\Gireses_Forms_Templates\Girese.xlsx";
+
+            string path = @"\\MSPBOGCA472\Compartida\FORMATO GIRESE PAGOS A TERCEROS.xlsm";
+            //string path = @"file://MSPBOGCA472/Compartida/FORMATO GIRESE PAGOS A TERCEROS.xlsm";
+            //string path = @"E:\\Gireses_Forms_Templates\FORMATO GIRESE PAGOS A TERCEROS.xlsm";
 
             //IsOpened(path);
-
+    
             //Validar el nombre de la Hoja de Excel 
             mWorkBook = oXL.Workbooks.Open(path, 0, false, 5, "", "", false, Microsoft.Office.Interop.Excel.XlPlatform.xlWindows, "", true, false, 0, true, false, false);
             mWorkSheets = mWorkBook.Worksheets;
-            mWSheet1 = (Excel.Worksheet)mWorkSheets.get_Item("Hoja1");
-            Microsoft.Office.Interop.Excel.Range range = mWSheet1.UsedRange;
+            mWSheet1 = (Excel.Worksheet)mWorkSheets.get_Item("Registros");
+            Excel.Range last = mWSheet1.Cells.SpecialCells(Excel.XlCellType.xlCellTypeLastCell, Type.Missing);
+            Microsoft.Office.Interop.Excel.Range range = mWSheet1.get_Range("A1", last);
                        
             //"Datos de la lista"
             int colCount = range.Columns.Count;
             int rowCount = range.Rows.Count;
+            string FP;
 
-            for (int index = 1; index < 2; index++)
+            SPListItem currentItem = properties.ListItem;
+            FP = currentItem["Forma Pago"].ToString();
+
+            //Forma de Pago FP = ABONO EN CUENTA
+            if (FP == "ABONO EN CUENTA")
             {
-                SPListItem currentItem = properties.ListItem;
-                mWSheet1.Cells[rowCount + index, 1] = currentItem["Title"];
-                mWSheet1.Cells[rowCount + index, 2] = currentItem["Title"]; 
+                for (int index = 1; index < 2; index++)
+                {
+                    mWSheet1.Cells[rowCount + index, 1] = "1";
+                    mWSheet1.Cells[rowCount + index, 2] = "2";
+                    mWSheet1.Cells[rowCount + index, 3] = currentItem["No Girese"];
+                    mWSheet1.Cells[rowCount + index, 4] = currentItem["Ciudad"];
+                    mWSheet1.Cells[rowCount + index, 5] = currentItem["Fecha"];
+                    mWSheet1.Cells[rowCount + index, 6] = currentItem["ValorGiro"];
+                    mWSheet1.Cells[rowCount + index, 7] = currentItem["Centro Costos"];
+                    mWSheet1.Cells[rowCount + index, 8] = currentItem["Nombre Centro Costos"];
+                    mWSheet1.Cells[rowCount + index, 9] = currentItem["Cedula"];
+                    mWSheet1.Cells[rowCount + index, 10] = currentItem["A Favor"];
+                    mWSheet1.Cells[rowCount + index, 11] = currentItem["No Factura"];
+                    mWSheet1.Cells[rowCount + index, 12] = currentItem["No Orden"];
+                    mWSheet1.Cells[rowCount + index, 13] = currentItem["Acta"];
+                    mWSheet1.Cells[rowCount + index, 14] = currentItem["Concepto"];
+                    mWSheet1.Cells[rowCount + index, 15] = "x";
+                    mWSheet1.Cells[rowCount + index, 16] = currentItem["Banco Proveedor"];
+                    mWSheet1.Cells[rowCount + index, 17] = currentItem["Tipo Cuenta"];
+                    mWSheet1.Cells[rowCount + index, 18] = currentItem["No Cuenta"];
+                    mWSheet1.Cells[rowCount + index, 22] = currentItem["Cuenta Contable"];
+                    mWSheet1.Cells[rowCount + index, 23] = currentItem["Centro Costos Afectar"];
+                    mWSheet1.Cells[rowCount + index, 24] = currentItem["No Contrato Sourcing"];
+                    mWSheet1.Cells[rowCount + index, 25] = currentItem["Observaciones"];            
+                }
             }
-
+            //Forma de Pago FP = CHEQUE DE GERENCIA
+            if (FP == "CHEQUE DE GERENCIA")
+            {
+                for (int index = 1; index < 2; index++)
+                {
+                    mWSheet1.Cells[rowCount + index, 1] = "1";
+                    mWSheet1.Cells[rowCount + index, 2] = "2";
+                    mWSheet1.Cells[rowCount + index, 3] = currentItem["No Girese"];
+                    mWSheet1.Cells[rowCount + index, 4] = currentItem["Ciudad"];
+                    mWSheet1.Cells[rowCount + index, 5] = currentItem["Fecha"];
+                    mWSheet1.Cells[rowCount + index, 6] = currentItem["ValorGiro"];
+                    mWSheet1.Cells[rowCount + index, 7] = currentItem["Centro Costos"];
+                    mWSheet1.Cells[rowCount + index, 8] = currentItem["Nombre Centro Costos"];
+                    mWSheet1.Cells[rowCount + index, 9] = currentItem["Cedula"];
+                    mWSheet1.Cells[rowCount + index, 10] = currentItem["A Favor"];
+                    mWSheet1.Cells[rowCount + index, 11] = currentItem["No Factura"];
+                    mWSheet1.Cells[rowCount + index, 12] = currentItem["No Orden"];
+                    mWSheet1.Cells[rowCount + index, 13] = currentItem["Acta"];
+                    mWSheet1.Cells[rowCount + index, 14] = currentItem["Concepto"];
+                    mWSheet1.Cells[rowCount + index, 19] = "x";
+                    mWSheet1.Cells[rowCount + index, 20] = currentItem["Ciudad Departamento"];
+                    mWSheet1.Cells[rowCount + index, 22] = currentItem["Cuenta Contable"];
+                    mWSheet1.Cells[rowCount + index, 23] = currentItem["Centro Costos Afectar"];
+                    mWSheet1.Cells[rowCount + index, 24] = currentItem["No Contrato Sourcing"];
+                    mWSheet1.Cells[rowCount + index, 25] = currentItem["Observaciones"];
+                }
+            }
+            //Forma de Pago FP = PAGO AL EXTERIOR
+            if (FP == "PAGO AL EXTERIOR")
+            {
+                for (int index = 1; index < 2; index++)
+                {
+                    mWSheet1.Cells[rowCount + index, 1] = "1";
+                    mWSheet1.Cells[rowCount + index, 2] = "2";
+                    mWSheet1.Cells[rowCount + index, 3] = currentItem["No Girese"];
+                    mWSheet1.Cells[rowCount + index, 4] = currentItem["Ciudad"];
+                    mWSheet1.Cells[rowCount + index, 5] = currentItem["Fecha"];
+                    mWSheet1.Cells[rowCount + index, 6] = currentItem["ValorGiro"];
+                    mWSheet1.Cells[rowCount + index, 7] = currentItem["Centro Costos"];
+                    mWSheet1.Cells[rowCount + index, 8] = currentItem["Nombre Centro Costos"];
+                    mWSheet1.Cells[rowCount + index, 9] = currentItem["Cedula"];
+                    mWSheet1.Cells[rowCount + index, 10] = currentItem["A Favor"];
+                    mWSheet1.Cells[rowCount + index, 11] = currentItem["No Factura"];
+                    mWSheet1.Cells[rowCount + index, 12] = currentItem["No Orden"];
+                    mWSheet1.Cells[rowCount + index, 13] = currentItem["Acta"];
+                    mWSheet1.Cells[rowCount + index, 14] = currentItem["Concepto"];
+                    mWSheet1.Cells[rowCount + index, 21] = "x";
+                    mWSheet1.Cells[rowCount + index, 22] = currentItem["Cuenta Contable"];
+                    mWSheet1.Cells[rowCount + index, 23] = currentItem["Centro Costos Afectar"];
+                    mWSheet1.Cells[rowCount + index, 24] = currentItem["No Contrato Sourcing"];
+                    mWSheet1.Cells[rowCount + index, 25] = currentItem["Observaciones"];
+                }
+            } 
             //Guardar y Cerrar
             mWorkBook.Save();
             mWorkBook.Close(Microsoft.Office.Interop.Excel.XlSaveAction.xlSaveChanges, Type.Missing, Type.Missing);
