@@ -53,6 +53,13 @@ namespace Colpatria.Girese.ERGirese
             oXL.Visible = false;
             oXL.DisplayAlerts = false;
 
+            string RutaExcel;
+            string HojaExcel;
+
+            SPListItem currentItem = properties.ListItem;
+            RutaExcel = currentItem["Forma Pago"].ToString();
+            HojaExcel = currentItem["Forma Pago"].ToString();
+
             string path = @"\\MSPBOGCA472\Compartida\FORMATO GIRESE PAGOS A TERCEROS.xlsm";
             //string path = @"file://MSPBOGCA472/Compartida/FORMATO GIRESE PAGOS A TERCEROS.xlsm";
             //string path = @"E:\\Gireses_Forms_Templates\FORMATO GIRESE PAGOS A TERCEROS.xlsm";
@@ -70,8 +77,7 @@ namespace Colpatria.Girese.ERGirese
             int colCount = range.Columns.Count;
             int rowCount = range.Rows.Count;
             string FP;
-
-            SPListItem currentItem = properties.ListItem;
+      
             FP = currentItem["Forma Pago"].ToString();
 
             //Forma de Pago FP = ABONO EN CUENTA
@@ -80,7 +86,7 @@ namespace Colpatria.Girese.ERGirese
                 for (int index = 1; index < 2; index++)
                 {
                     mWSheet1.Cells[rowCount + index, 1] = "1";
-                    mWSheet1.Cells[rowCount + index, 2] = "2";
+                    mWSheet1.Cells[rowCount + index, 2] = "1";
                     mWSheet1.Cells[rowCount + index, 3] = currentItem["No Girese"];
                     mWSheet1.Cells[rowCount + index, 4] = currentItem["Ciudad"];
                     mWSheet1.Cells[rowCount + index, 5] = currentItem["Fecha"];
@@ -109,7 +115,7 @@ namespace Colpatria.Girese.ERGirese
                 for (int index = 1; index < 2; index++)
                 {
                     mWSheet1.Cells[rowCount + index, 1] = "1";
-                    mWSheet1.Cells[rowCount + index, 2] = "2";
+                    mWSheet1.Cells[rowCount + index, 2] = "1";
                     mWSheet1.Cells[rowCount + index, 3] = currentItem["No Girese"];
                     mWSheet1.Cells[rowCount + index, 4] = currentItem["Ciudad"];
                     mWSheet1.Cells[rowCount + index, 5] = currentItem["Fecha"];
@@ -136,7 +142,7 @@ namespace Colpatria.Girese.ERGirese
                 for (int index = 1; index < 2; index++)
                 {
                     mWSheet1.Cells[rowCount + index, 1] = "1";
-                    mWSheet1.Cells[rowCount + index, 2] = "2";
+                    mWSheet1.Cells[rowCount + index, 2] = "1";
                     mWSheet1.Cells[rowCount + index, 3] = currentItem["No Girese"];
                     mWSheet1.Cells[rowCount + index, 4] = currentItem["Ciudad"];
                     mWSheet1.Cells[rowCount + index, 5] = currentItem["Fecha"];
