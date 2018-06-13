@@ -7,6 +7,11 @@ using Microsoft.Office.Interop;
 using Excel = Microsoft.Office.Interop.Excel;
 using Microsoft.Office.Core;
 using Microsoft.Office;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using System.Diagnostics;
+using System.Linq;
+
 
 
 namespace Colpatria.Girese.ERGirese
@@ -14,58 +19,66 @@ namespace Colpatria.Girese.ERGirese
     /// <summary>
     /// Eventos de elementos de lista
     /// </summary>
-    /// 
-    
-            
+    ///       
     public class ERGirese : SPItemEventReceiver
     {
         /// <summary>
         /// Se agregó un elemento.
         /// </summary>
-        static bool IsOpened(string wbook)
+        /// 
+        private void KillSpecificExcelFileProcess(string excelFileName)
         {
-            bool isOpened = true;
-            Excel.Application exApp;
-            exApp = (Excel.Application)System.Runtime.InteropServices.Marshal.GetActiveObject("Excel.Application");
+            var processes = from p in Process.GetProcessesByName("EXCEL")
+                            select p;
 
+            foreach (var process in processes)
+            {
+                    process.Kill();
+            }
+        }
+        bool IsFileOpen(string filePath)
+        {
+            bool rtnvalue = false;
             try
             {
-                exApp.Workbooks.get_Item(wbook);
+                System.IO.FileStream fs = System.IO.File.OpenWrite(filePath);
+                fs.Close();
             }
-            catch (Exception)
+            catch (System.IO.IOException ex)
             {
-                isOpened = false;
+                rtnvalue = true;
             }
-            return isOpened;
+            return rtnvalue;
         }
         public override void ItemAdded(SPItemEventProperties properties)
-        { 
-            
+        {            
             //Activar el usuario intercativo en Excel
-
             Excel.Workbook mWorkBook;
             Excel.Sheets mWorkSheets;
             Excel.Worksheet mWSheet1;
             Excel.Application oXL;
-
 
             oXL = new Microsoft.Office.Interop.Excel.Application();
             oXL.Visible = false;
             oXL.DisplayAlerts = false;
 
             string RutaExcel;
-            string HojaExcel;
+            //string HojaExcel;
 
             SPListItem currentItem = properties.ListItem;
-            RutaExcel = currentItem["Forma Pago"].ToString();
-            HojaExcel = currentItem["Forma Pago"].ToString();
-
+            //RutaExcel = currentItem["Forma Pago"].ToString();
+            //HojaExcel = currentItem["Forma Pago"].ToString();
             string path = @"\\MSPBOGCA472\Compartida\FORMATO GIRESE PAGOS A TERCEROS.xlsm";
             //string path = @"file://MSPBOGCA472/Compartida/FORMATO GIRESE PAGOS A TERCEROS.xlsm";
             //string path = @"E:\\Gireses_Forms_Templates\FORMATO GIRESE PAGOS A TERCEROS.xlsm";
 
-            //IsOpened(path);
-    
+            while (IsFileOpen(path).Equals(true))
+            {
+                RutaExcel = "0";
+                KillSpecificExcelFileProcess(@"\\MSPBOGCA472\Compartida\FORMATO GIRESE PAGOS A TERCEROS.xlsm");
+                System.Threading.Thread.Sleep(1000);
+            }
+
             //Validar el nombre de la Hoja de Excel 
             mWorkBook = oXL.Workbooks.Open(path, 0, false, 5, "", "", false, Microsoft.Office.Interop.Excel.XlPlatform.xlWindows, "", true, false, 0, true, false, false);
             mWorkSheets = mWorkBook.Worksheets;
@@ -168,9 +181,9 @@ namespace Colpatria.Girese.ERGirese
             mWSheet1 = null;
             mWorkBook = null;
             oXL.Quit();
+            System.Runtime.InteropServices.Marshal.ReleaseComObject(oXL);
             GC.WaitForPendingFinalizers();
             GC.Collect();
-
         }
     }
 }
