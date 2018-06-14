@@ -13,7 +13,6 @@ using System.Diagnostics;
 using System.Linq;
 
 
-
 namespace Colpatria.Girese.ERGirese
 {
     /// <summary>
@@ -26,6 +25,7 @@ namespace Colpatria.Girese.ERGirese
         /// Se agregó un elemento.
         /// </summary>
         /// 
+        // Finaliza la instancia y el proceso de Excel localmente.
         private void KillSpecificExcelFileProcess(string excelFileName)
         {
             var processes = from p in Process.GetProcessesByName("EXCEL")
@@ -36,6 +36,7 @@ namespace Colpatria.Girese.ERGirese
                     process.Kill();
             }
         }
+        // Valida si el archivo de Excel se encuentra abierto.
         bool IsFileOpen(string filePath)
         {
             bool rtnvalue = false;
@@ -50,6 +51,7 @@ namespace Colpatria.Girese.ERGirese
             }
             return rtnvalue;
         }
+        //Evento Sharepoint
         public override void ItemAdded(SPItemEventProperties properties)
         {            
             //Activar el usuario intercativo en Excel
@@ -63,26 +65,23 @@ namespace Colpatria.Girese.ERGirese
             oXL.DisplayAlerts = false;
 
             string RutaExcel;
-            //string HojaExcel;
+            string HojaExcel;
 
             SPListItem currentItem = properties.ListItem;
-            //RutaExcel = currentItem["Forma Pago"].ToString();
-            //HojaExcel = currentItem["Forma Pago"].ToString();
-            string path = @"\\MSPBOGCA472\Compartida\FORMATO GIRESE PAGOS A TERCEROS.xlsm";
-            //string path = @"file://MSPBOGCA472/Compartida/FORMATO GIRESE PAGOS A TERCEROS.xlsm";
-            //string path = @"E:\\Gireses_Forms_Templates\FORMATO GIRESE PAGOS A TERCEROS.xlsm";
+            RutaExcel = currentItem["Ruta Excel"].ToString();
+            HojaExcel = currentItem["Hoja Excel"].ToString();
+            string path = RutaExcel;
 
             while (IsFileOpen(path).Equals(true))
             {
-                RutaExcel = "0";
-                KillSpecificExcelFileProcess(@"\\MSPBOGCA472\Compartida\FORMATO GIRESE PAGOS A TERCEROS.xlsm");
+                //KillSpecificExcelFileProcess(RutaExcel);
                 System.Threading.Thread.Sleep(1000);
             }
 
             //Validar el nombre de la Hoja de Excel 
             mWorkBook = oXL.Workbooks.Open(path, 0, false, 5, "", "", false, Microsoft.Office.Interop.Excel.XlPlatform.xlWindows, "", true, false, 0, true, false, false);
             mWorkSheets = mWorkBook.Worksheets;
-            mWSheet1 = (Excel.Worksheet)mWorkSheets.get_Item("Registros");
+            mWSheet1 = (Excel.Worksheet)mWorkSheets.get_Item(HojaExcel);
             Excel.Range last = mWSheet1.Cells.SpecialCells(Excel.XlCellType.xlCellTypeLastCell, Type.Missing);
             Microsoft.Office.Interop.Excel.Range range = mWSheet1.get_Range("A1", last);
                        
@@ -119,7 +118,10 @@ namespace Colpatria.Girese.ERGirese
                     mWSheet1.Cells[rowCount + index, 22] = currentItem["Cuenta Contable"];
                     mWSheet1.Cells[rowCount + index, 23] = currentItem["Centro Costos Afectar"];
                     mWSheet1.Cells[rowCount + index, 24] = currentItem["No Contrato Sourcing"];
-                    mWSheet1.Cells[rowCount + index, 25] = currentItem["Observaciones"];            
+                    mWSheet1.Cells[rowCount + index, 25] = currentItem["Observaciones"];
+                    mWSheet1.Cells[rowCount + index, 26] = currentItem["RQ Service Manager"];
+                    mWSheet1.Cells[rowCount + index, 27] = currentItem["Elaboro Nombre"];
+                    mWSheet1.Cells[rowCount + index, 28] = currentItem["TipoMoneda"];
                 }
             }
             //Forma de Pago FP = CHEQUE DE GERENCIA
@@ -147,6 +149,9 @@ namespace Colpatria.Girese.ERGirese
                     mWSheet1.Cells[rowCount + index, 23] = currentItem["Centro Costos Afectar"];
                     mWSheet1.Cells[rowCount + index, 24] = currentItem["No Contrato Sourcing"];
                     mWSheet1.Cells[rowCount + index, 25] = currentItem["Observaciones"];
+                    mWSheet1.Cells[rowCount + index, 26] = currentItem["RQ Service Manager"];
+                    mWSheet1.Cells[rowCount + index, 27] = currentItem["Elaboro Nombre"];
+                    mWSheet1.Cells[rowCount + index, 28] = currentItem["TipoMoneda"];
                 }
             }
             //Forma de Pago FP = PAGO AL EXTERIOR
@@ -173,6 +178,9 @@ namespace Colpatria.Girese.ERGirese
                     mWSheet1.Cells[rowCount + index, 23] = currentItem["Centro Costos Afectar"];
                     mWSheet1.Cells[rowCount + index, 24] = currentItem["No Contrato Sourcing"];
                     mWSheet1.Cells[rowCount + index, 25] = currentItem["Observaciones"];
+                    mWSheet1.Cells[rowCount + index, 26] = currentItem["RQ Service Manager"];
+                    mWSheet1.Cells[rowCount + index, 27] = currentItem["Elaboro Nombre"];
+                    mWSheet1.Cells[rowCount + index, 28] = currentItem["TipoMoneda"];
                 }
             } 
             //Guardar y Cerrar
