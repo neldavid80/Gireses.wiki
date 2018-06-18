@@ -70,7 +70,8 @@ namespace Colpatria.Girese.ERGirese
         //Evento Sharepoint
         public override void ItemAdded(SPItemEventProperties properties)
         {            
-            //Activar el usuario intercativo en Excel
+            //Activar el usuario interactivo en Excel
+
             Excel.Workbook mWorkBook;
             Excel.Sheets mWorkSheets;
             Excel.Worksheet mWSheet1;
@@ -83,18 +84,19 @@ namespace Colpatria.Girese.ERGirese
             string RutaExcel;
             string HojaExcel;
             string UsuarioOW;
+            string Sitio;
 
             SPListItem currentItem = properties.ListItem;
-            // Se realiza la ubicación del Archivo de Excel y el nombre de la hoja de Excel
+            // Se realiza la ubicación del Archivo de Excel, el nombre de la hoja de Excel y la URL del Sitio
             RutaExcel = currentItem["Ruta Excel"].ToString();
             HojaExcel = currentItem["Hoja Excel"].ToString();
+            Sitio = currentItem["URLSitio"].ToString();
 
-            //Mientras el archivo de Excel se encuentra abierto se crea un log informando el usuario que lo tiene bloqueado consultar lista con nombre WorkGireses 
+            //Mientras el archivo de Excel se encuentra abierto se crea un log informando el usuario que lo tiene bloqueado. Consultar lista con nombre WorkGireses.
             while (IsFileOpen(RutaExcel).Equals(true))
             {
-                UsuarioOW = GetExcelFileOwner(RutaExcel);
-                string siteurl = "http://mspbogca472/sitios/Desarrollo/gireses"; 
-                using (SPSite site = new SPSite(siteurl))
+                UsuarioOW = GetExcelFileOwner(RutaExcel); 
+                using (SPSite site = new SPSite(Sitio))
                          {
                             using (SPWeb web = site.OpenWeb())
                             {
@@ -119,11 +121,11 @@ namespace Colpatria.Girese.ERGirese
                // KillSpecificExcelFileProcess(RutaExcel); 
             }                       
                              
-            //Abre el archivo y Valida el nombre de la Hoja de Excel 
+            //Abre el archivo y valida el nombre de la Hoja de Excel 
             mWorkBook = oXL.Workbooks.Open(RutaExcel, 0, false, 5, "", "", false, Microsoft.Office.Interop.Excel.XlPlatform.xlWindows, "", true, false, 0, true, false, false);
             mWorkSheets = mWorkBook.Worksheets;
             mWSheet1 = (Excel.Worksheet)mWorkSheets.get_Item(HojaExcel);
-            //Ubica la posición del cursor en la ultima fila
+            //Ubica la posición del cursor en la ultima fila para escribir en las celdas del archivo de Excel
             Excel.Range last = mWSheet1.Cells.SpecialCells(Excel.XlCellType.xlCellTypeLastCell, Type.Missing);
             Microsoft.Office.Interop.Excel.Range range = mWSheet1.get_Range("A1", last);
                        
@@ -225,7 +227,7 @@ namespace Colpatria.Girese.ERGirese
                     mWSheet1.Cells[rowCount + index, 28] = currentItem["TipoMoneda"];
                 }
             } 
-            //Guardar y Cerrar
+            //Guardar y Cerrar el archivo de Excel
             mWorkBook.Save();
             mWorkBook.Close(Microsoft.Office.Interop.Excel.XlSaveAction.xlSaveChanges, Type.Missing, Type.Missing);
             mWSheet1 = null;
