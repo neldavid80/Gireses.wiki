@@ -53,7 +53,7 @@ namespace Colpatria.Girese.ERGirese
             }
             return rtnvalue;
         }
-        // Usuario que bloquea el Excel
+        // Busca en el archivo el usuario que tiene bloqueado el Excel
         public static string GetExcelFileOwner(string path)
         {
             string uspath = Path.Combine(Path.GetDirectoryName(path), "~$" + Path.GetFileName(path));
@@ -85,9 +85,11 @@ namespace Colpatria.Girese.ERGirese
             string UsuarioOW;
 
             SPListItem currentItem = properties.ListItem;
+            // Se realiza la ubicación del Archivo de Excel y el nombre de la hoja de Excel
             RutaExcel = currentItem["Ruta Excel"].ToString();
             HojaExcel = currentItem["Hoja Excel"].ToString();
-            
+
+            //Mientras el archivo de Excel se encuentra abierto se crea un log informando el usuario que lo tiene bloqueado consultar lista con nombre WorkGireses 
             while (IsFileOpen(RutaExcel).Equals(true))
             {
                 UsuarioOW = GetExcelFileOwner(RutaExcel);
@@ -114,13 +116,14 @@ namespace Colpatria.Girese.ERGirese
                                 }
                             }
                          }
-                KillSpecificExcelFileProcess(RutaExcel); 
+               // KillSpecificExcelFileProcess(RutaExcel); 
             }                       
                              
-            //Abre el archiov y Valida el nombre de la Hoja de Excel 
+            //Abre el archivo y Valida el nombre de la Hoja de Excel 
             mWorkBook = oXL.Workbooks.Open(RutaExcel, 0, false, 5, "", "", false, Microsoft.Office.Interop.Excel.XlPlatform.xlWindows, "", true, false, 0, true, false, false);
             mWorkSheets = mWorkBook.Worksheets;
             mWSheet1 = (Excel.Worksheet)mWorkSheets.get_Item(HojaExcel);
+            //Ubica la posición del cursor en la ultima fila
             Excel.Range last = mWSheet1.Cells.SpecialCells(Excel.XlCellType.xlCellTypeLastCell, Type.Missing);
             Microsoft.Office.Interop.Excel.Range range = mWSheet1.get_Range("A1", last);
                        
