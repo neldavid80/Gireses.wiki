@@ -11,6 +11,8 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Diagnostics;
 using System.Linq;
+using System.IO;
+using System.Text;
 
 
 namespace Colpatria.Girese.ERGirese
@@ -51,6 +53,20 @@ namespace Colpatria.Girese.ERGirese
             }
             return rtnvalue;
         }
+        // Usuario que bloquea el Excel
+        public static string GetExcelFileOwner(string path)
+        {
+            string uspath = Path.Combine(Path.GetDirectoryName(path), "~$" + Path.GetFileName(path));
+            if (!File.Exists(uspath)) return "";
+            var sharing = FileShare.ReadWrite | FileShare.Delete;
+            using (var fs = new FileStream(uspath, FileMode.Open, FileAccess.Read, sharing))
+            using (var br = new BinaryReader(fs, Encoding.Default))
+            {
+                return br.ReadString();
+            }
+        }
+
+
         //Evento Sharepoint
         public override void ItemAdded(SPItemEventProperties properties)
         {            
@@ -66,20 +82,35 @@ namespace Colpatria.Girese.ERGirese
 
             string RutaExcel;
             string HojaExcel;
+            string UsuarioOW;
 
             SPListItem currentItem = properties.ListItem;
             RutaExcel = currentItem["Ruta Excel"].ToString();
             HojaExcel = currentItem["Hoja Excel"].ToString();
-            string path = RutaExcel;
-
-            while (IsFileOpen(path).Equals(true))
+            
+            while (IsFileOpen(RutaExcel).Equals(true))
             {
-                //KillSpecificExcelFileProcess(RutaExcel);
-                System.Threading.Thread.Sleep(1000);
-            }
-
-            //Validar el nombre de la Hoja de Excel 
-            mWorkBook = oXL.Workbooks.Open(path, 0, false, 5, "", "", false, Microsoft.Office.Interop.Excel.XlPlatform.xlWindows, "", true, false, 0, true, false, false);
+                //KillSpecificExcelFileProcess(RutaExcel); 
+                UsuarioOW = GetExcelFileOwner(RutaExcel);
+                string siteurl = "http://mspbogca472/sitios/Desarrollo/gireses"; 
+                using (SPSite site = new SPSite(siteurl))
+                         {
+                            using (SPWeb web = site.OpenWeb())
+                            {
+                            SPList list = web.Lists["WorkGireses"];
+                            SPListItem listItem = list.AddItem();
+                            listItem["Nombre de tarea"] = currentItem["No Girese"].ToString() + " " + "No se envio a la macro de excel los datos, esta siendo usado por "+ UsuarioOW;
+                            listItem["Fecha de inicio"] = DateTime.Now;
+                            listItem["Fecha de vencimiento"] = DateTime.Now;
+                            listItem["Asignado a"] = currentItem["Creado por"].ToString();
+                            listItem.Update();
+                            }
+                         }
+                System.Threading.Thread.Sleep(5000);
+            }                       
+                                
+            //Abre el archiov y Valida el nombre de la Hoja de Excel 
+            mWorkBook = oXL.Workbooks.Open(RutaExcel, 0, false, 5, "", "", false, Microsoft.Office.Interop.Excel.XlPlatform.xlWindows, "", true, false, 0, true, false, false);
             mWorkSheets = mWorkBook.Worksheets;
             mWSheet1 = (Excel.Worksheet)mWorkSheets.get_Item(HojaExcel);
             Excel.Range last = mWSheet1.Cells.SpecialCells(Excel.XlCellType.xlCellTypeLastCell, Type.Missing);
