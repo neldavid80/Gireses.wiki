@@ -90,7 +90,6 @@ namespace Colpatria.Girese.ERGirese
             
             while (IsFileOpen(RutaExcel).Equals(true))
             {
-                //KillSpecificExcelFileProcess(RutaExcel); 
                 UsuarioOW = GetExcelFileOwner(RutaExcel);
                 string siteurl = "http://mspbogca472/sitios/Desarrollo/gireses"; 
                 using (SPSite site = new SPSite(siteurl))
@@ -99,16 +98,25 @@ namespace Colpatria.Girese.ERGirese
                             {
                             SPList list = web.Lists["WorkGireses"];
                             SPListItem listItem = list.AddItem();
-                            listItem["Nombre de tarea"] = currentItem["No Girese"].ToString() + " " + "No se envio a la macro de excel los datos, esta siendo usado por "+ UsuarioOW;
+                            listItem["Nombre de tarea"] = currentItem["No Girese"].ToString() + " " + "No se enviaron los datos a la macro de excel, el archivo esta siendo usado por "+ UsuarioOW;
                             listItem["Fecha de inicio"] = DateTime.Now;
                             listItem["Fecha de vencimiento"] = DateTime.Now;
                             listItem["Asignado a"] = currentItem["Creado por"].ToString();
                             listItem.Update();
                             }
+                            System.Threading.Thread.Sleep(5000);
+                            using (SPWeb web = site.OpenWeb())
+                            {
+                                SPList list = web.Lists["WorkGireses"];
+                                while (list.Items.Count > 5)
+                                {
+                                    list.Items[0].Delete();
+                                }
+                            }
                          }
-                System.Threading.Thread.Sleep(5000);
+                KillSpecificExcelFileProcess(RutaExcel); 
             }                       
-                                
+                             
             //Abre el archiov y Valida el nombre de la Hoja de Excel 
             mWorkBook = oXL.Workbooks.Open(RutaExcel, 0, false, 5, "", "", false, Microsoft.Office.Interop.Excel.XlPlatform.xlWindows, "", true, false, 0, true, false, false);
             mWorkSheets = mWorkBook.Worksheets;
