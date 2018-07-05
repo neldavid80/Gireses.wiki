@@ -17,12 +17,19 @@ using System.Text;
 
 namespace Colpatria.Girese.ERGirese
 {
+
     /// <summary>
     /// Eventos de elementos de lista
     /// </summary>
     ///       
     public class ERGirese : SPItemEventReceiver
     {
+
+
+        public string Password_Sheet { get; set; }
+        public string Password_Book { get; set; }
+        public bool IsLog { get; set; }
+
         /// <summary>
         /// Se agregó un elemento.
         /// </summary>
@@ -101,6 +108,10 @@ namespace Colpatria.Girese.ERGirese
             {
 
 
+                log = "Obtiendo Parametros";
+                CreateLog(log, Sitio);
+                GetParams(Sitio);
+
                 log = "Verificando si archivo excel esta abierto";
                 CreateLog(log, Sitio);
                 //Mientras el archivo de Excel se encuentra abierto se crea un log informando el usuario que lo tiene bloqueado. Consultar lista con nombre WorkGireses.
@@ -113,6 +124,7 @@ namespace Colpatria.Girese.ERGirese
                     CreateLog(log, Sitio, true);
 
                     System.Threading.Thread.Sleep(5000);
+
                     //using (SPWeb web = site.OpenWeb())
                     //{
                     //    SPList list = web.Lists["WorkGireses"];
@@ -133,7 +145,7 @@ namespace Colpatria.Girese.ERGirese
                 CreateLog(log, Sitio);
                 //Abre el archivo y valida el nombre de la Hoja de Excel
                 //                        Open(Filename,UpdateLinks,ReadOnly,Object Format,Password,WriteResPassword,IgnoreReadOnlyRecommended,Origin,Delimiter,Editable,Notify,Converter,AddToMru,Local,CorruptLoad)
-                mWorkBook = oXL.Workbooks.Open(RutaExcel, 0, false, 5, GetPassword(Sitio), "", false, Microsoft.Office.Interop.Excel.XlPlatform.xlWindows, "", true, false, 0, true, false, false);
+                mWorkBook = oXL.Workbooks.Open(RutaExcel, 0, false, 5,Password_Book, "", false, Microsoft.Office.Interop.Excel.XlPlatform.xlWindows, "", true, false, 0, true, false, false);
                 log = "Libro de excel abierto";
                 CreateLog(log, Sitio);
 
@@ -178,6 +190,11 @@ namespace Colpatria.Girese.ERGirese
                 //    log = "ERROR Hoja de excel NO encontrada";
                 //    CreateLog(log, Sitio);
                 //}
+               
+                log = "Desprotegiendo Hoja";
+                CreateLog(log, Sitio);
+                if(!string.IsNullOrEmpty(Password_Sheet))
+                    mWSheet1.Unprotect(Password_Sheet);
 
                 log = "Hoja de excel abierta";
                 CreateLog(log, Sitio);
@@ -293,10 +310,15 @@ namespace Colpatria.Girese.ERGirese
                     }
                 }
 
+                log = "Protegiendo Hoja";
+                CreateLog(log, Sitio);
+                mWSheet1.Protect(Password_Sheet);
+
                 log = "Intentando guardar";
                 CreateLog(log, Sitio);
                 //Guardar y Cerrar el archivo de Excel
                 mWorkBook.Save();
+
                 log = "Intentando cerrar";
                 CreateLog(log, Sitio);
 
@@ -322,12 +344,14 @@ namespace Colpatria.Girese.ERGirese
         }
         public void CreateLog(string log, string sitio)
         {
-            CreateLog(log, sitio, GetLog(sitio));
+            CreateLog(log, sitio,IsLog);
         }
 
-        public string GetPassword(string sitio)
+        public void GetParams(string sitio)
         {
-            string password = string.Empty;
+             Password_Book = string.Empty;
+             Password_Book = string.Empty;
+             IsLog = false;
 
             using (SPSite site = new SPSite(sitio))
             {
@@ -335,30 +359,12 @@ namespace Colpatria.Girese.ERGirese
                 {
                     SPList list = web.Lists["Rutaexcel"];
 
-                    password = list.Items[0]["Password"].ToString();
+                    Password_Book = list.Items[0]["Password"].ToString();
+                    Password_Sheet = list.Items[0]["Password_Sheet"].ToString();
+                    IsLog = bool.Parse(list.Items[0]["Log"].ToString());
                 }
-            }
-
-            return password;
-        }
-
-        public bool GetLog(string sitio)
-        {
-            bool isLog = false;
-
-            using (SPSite site = new SPSite(sitio))
-            {
-                using (SPWeb web = site.OpenWeb())
-                {
-                    SPList list = web.Lists["Rutaexcel"];
-
-                    isLog = bool.Parse(list.Items[0]["Log"].ToString());
-                }
-            }
-
-            return isLog;
-        }
-
+            }            
+        }   
         public void CreateLog(string log, string sitio, bool noLog)
         {
 
@@ -372,6 +378,7 @@ namespace Colpatria.Girese.ERGirese
                         {
                             SPList list = web.Lists["WorkGireses"];
 
+                            
                             SPListItem listItem = list.AddItem();
 
                             listItem["Nombre de tarea"] = log;
