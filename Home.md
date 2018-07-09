@@ -250,13 +250,15 @@ namespace Colpatria.Girese.ERGirese
                         mWSheet1.Cells[rowCount + index, 16] = currentItem["Banco Proveedor"];
                         mWSheet1.Cells[rowCount + index, 17] = currentItem["Tipo Cuenta"];
                         mWSheet1.Cells[rowCount + index, 18] = currentItem["No Cuenta"];
-                        mWSheet1.Cells[rowCount + index, 22] = currentItem["CCHomologadoC"];
-                        mWSheet1.Cells[rowCount + index, 23] = currentItem["CentroCostosC"];
+                        mWSheet1.Cells[rowCount + index, 22] = currentItem["Cuenta Contable"];
+                        mWSheet1.Cells[rowCount + index, 23] = currentItem["Centro Costos Afectar"];
                         mWSheet1.Cells[rowCount + index, 24] = currentItem["No Contrato Sourcing"];
                         mWSheet1.Cells[rowCount + index, 25] = currentItem["Observaciones"];
                         mWSheet1.Cells[rowCount + index, 26] = currentItem["RQ Service Manager"];
                         mWSheet1.Cells[rowCount + index, 27] = currentItem["Elaboro Nombre"];
                         mWSheet1.Cells[rowCount + index, 28] = currentItem["TipoMoneda"];
+                        mWSheet1.Cells[rowCount + index, 29] = currentItem["CCHomologadoC"];
+                        mWSheet1.Cells[rowCount + index, 30] = currentItem["CentroCostosC"];
                         mWSheet1.Cells[rowCount + 1 + index, 3] = ultimoid + 1;
                     }
                 }
@@ -282,13 +284,15 @@ namespace Colpatria.Girese.ERGirese
                         mWSheet1.Cells[rowCount + index, 18] = currentItem["No Cuenta"];
                         mWSheet1.Cells[rowCount + index, 19] = "x";
                         mWSheet1.Cells[rowCount + index, 20] = currentItem["Ciudad Departamento"];
-                        mWSheet1.Cells[rowCount + index, 22] = currentItem["CCHomologadoC"];
-                        mWSheet1.Cells[rowCount + index, 23] = currentItem["CentroCostosC"];
+                        mWSheet1.Cells[rowCount + index, 22] = currentItem["Cuenta Contable"];
+                        mWSheet1.Cells[rowCount + index, 23] = currentItem["Centro Costos Afectar"];
                         mWSheet1.Cells[rowCount + index, 24] = currentItem["No Contrato Sourcing"];
                         mWSheet1.Cells[rowCount + index, 25] = currentItem["Observaciones"];
                         mWSheet1.Cells[rowCount + index, 26] = currentItem["RQ Service Manager"];
                         mWSheet1.Cells[rowCount + index, 27] = currentItem["Elaboro Nombre"];
                         mWSheet1.Cells[rowCount + index, 28] = currentItem["TipoMoneda"];
+                        mWSheet1.Cells[rowCount + index, 29] = currentItem["CCHomologadoC"];
+                        mWSheet1.Cells[rowCount + index, 30] = currentItem["CentroCostosC"];
                         mWSheet1.Cells[rowCount + 1 + index, 3] = ultimoid + 1;
                     }
                 }
@@ -313,13 +317,15 @@ namespace Colpatria.Girese.ERGirese
                         mWSheet1.Cells[rowCount + index, 14] = currentItem["Concepto"];
                         mWSheet1.Cells[rowCount + index, 18] = currentItem["No Cuenta"];
                         mWSheet1.Cells[rowCount + index, 21] = "x";
-                        mWSheet1.Cells[rowCount + index, 22] = currentItem["CCHomologadoC"];
-                        mWSheet1.Cells[rowCount + index, 23] = currentItem["CentroCostosC"];
+                        mWSheet1.Cells[rowCount + index, 22] = currentItem["Cuenta Contable"];
+                        mWSheet1.Cells[rowCount + index, 23] = currentItem["Centro Costos Afectar"];
                         mWSheet1.Cells[rowCount + index, 24] = currentItem["No Contrato Sourcing"];
                         mWSheet1.Cells[rowCount + index, 25] = currentItem["Observaciones"];
                         mWSheet1.Cells[rowCount + index, 26] = currentItem["RQ Service Manager"];
                         mWSheet1.Cells[rowCount + index, 27] = currentItem["Elaboro Nombre"];
                         mWSheet1.Cells[rowCount + index, 28] = currentItem["TipoMoneda"];
+                        mWSheet1.Cells[rowCount + index, 29] = currentItem["CCHomologadoC"];
+                        mWSheet1.Cells[rowCount + index, 30] = currentItem["CentroCostosC"];
                         mWSheet1.Cells[rowCount + 1 + index, 3] = ultimoid + 1;
                     }
                 }
@@ -412,3 +418,4 @@ namespace Colpatria.Girese.ERGirese
         }
     }
 }
+
