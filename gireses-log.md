@@ -107,13 +107,11 @@ namespace Colpatria.Girese.ERGirese
             string log = string.Format("RUTA:{0}  HOJA:{1}  SITIO :{2}", RutaExcel, HojaExcel, Sitio);
             CreateLog(log, Sitio);
 
-            log = "Verificando si archivo excel esta abierto NoGireses " + NoGireses.ToString();
-            CreateLog(log, Sitio);
             //Mientras el archivo de Excel se encuentra abierto se crea un log informando el usuario que lo tiene bloqueado. Consultar lista con nombre WorkGireses.
             while (IsFileOpen(RutaExcel).Equals(true))
             {
                 UsuarioOW = GetExcelFileOwner(RutaExcel);
-                log = currentItem["No Girese"].ToString() + " " + "No se enviaron los datos a la macro de excel, el archivo esta siendo usado por " + UsuarioOW;
+                log ="NoGireses " + currentItem["No Girese"].ToString() + " " + "No se enviaron los datos a la macro de excel, el archivo esta siendo usado por " + UsuarioOW;
                 CreateLog(log, Sitio, true);
                 System.Threading.Thread.Sleep(5000);
 
@@ -123,15 +121,18 @@ namespace Colpatria.Girese.ERGirese
 
             try
             {
-
-                log = "Obtiendo Parametros";
+             
+                log = "Obtiendo Parametros NoGireses " + NoGireses.ToString(); ;
                 CreateLog(log, Sitio);
                 GetParams(Sitio);
-                
-                log = "Archivo excel NO esta abierto";
+
+                log = "Verificando si archivo excel esta abierto NoGireses " + NoGireses.ToString();
                 CreateLog(log, Sitio);
 
-                log = "Intentando abrir excel";
+                log = "Archivo excel NO esta abierto NoGireses " + NoGireses.ToString(); ;
+                CreateLog(log, Sitio);
+
+                log = "Intentando abrir excel NoGireses " + NoGireses.ToString(); ;
                 CreateLog(log, Sitio);
                 //Abre el archivo y valida el nombre de la Hoja de Excel
                 //                        Open(Filename,UpdateLinks,ReadOnly,Object Format,Password,WriteResPassword,IgnoreReadOnlyRecommended,Origin,Delimiter,Editable,Notify,Converter,AddToMru,Local,CorruptLoad)
@@ -165,21 +166,6 @@ namespace Colpatria.Girese.ERGirese
                         CreateLog(log, Sitio);
                     }
                 }
-
-                //try
-                //{
-                //    mWSheet1 = mWorkBook.Worksheets[1];//(Excel.Worksheet)mWorkSheets.Item[1];
-
-                //}
-                //catch (Exception ex2)
-                //{
-                //    CreateLog(ex2.ToString(), Sitio);
-
-                //    mWSheet1 = null;
-
-                //    log = "ERROR Hoja de excel NO encontrada";
-                //    CreateLog(log, Sitio);
-                //}
                
                 log = "Desprotegiendo Hoja";
                 CreateLog(log, Sitio);
@@ -344,8 +330,6 @@ namespace Colpatria.Girese.ERGirese
                 log = " ERROR: " + ex.ToString();
                 CreateLog(log, Sitio);
             }
-
-
 
             oXL.Quit();
             System.Runtime.InteropServices.Marshal.ReleaseComObject(oXL);
