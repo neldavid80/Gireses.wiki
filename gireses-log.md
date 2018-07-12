@@ -46,7 +46,8 @@ namespace Colpatria.Girese.ERGirese
             }
         }
         // Valida si el archivo de Excel se encuentra abierto.
-        bool IsFileOpen(string filePath, string Sitio)
+        //bool IsFileOpen(string filePath, string Sitio)
+        bool IsFileOpen(string filePath)
         {
             bool rtnvalue = false;
             try
@@ -56,7 +57,8 @@ namespace Colpatria.Girese.ERGirese
             }
             catch (System.IO.IOException ex)
             {
-                CreateLog(ex.ToString(), Sitio);
+                //CreateLog(ex.ToString(), Sitio);
+                rtnvalue = true;
             }
             return rtnvalue;
         }
@@ -92,52 +94,40 @@ namespace Colpatria.Girese.ERGirese
             string HojaExcel;
             string UsuarioOW;
             string Sitio;
-
+            string NoGireses;
+           
             SPListItem currentItem = properties.ListItem;
 
             // Se realiza la ubicación del Archivo de Excel, el nombre de la hoja de Excel y la URL del Sitio
             RutaExcel = currentItem["Ruta Excel"].ToString();
             HojaExcel = currentItem["Hoja Excel"].ToString();
             Sitio = currentItem["URLSitio"].ToString();
+            NoGireses = currentItem["No Girese"].ToString();
 
             string log = string.Format("RUTA:{0}  HOJA:{1}  SITIO :{2}", RutaExcel, HojaExcel, Sitio);
             CreateLog(log, Sitio);
 
+            log = "Verificando si archivo excel esta abierto NoGireses " + NoGireses.ToString();
+            CreateLog(log, Sitio);
+            //Mientras el archivo de Excel se encuentra abierto se crea un log informando el usuario que lo tiene bloqueado. Consultar lista con nombre WorkGireses.
+            while (IsFileOpen(RutaExcel).Equals(true))
+            {
+                UsuarioOW = GetExcelFileOwner(RutaExcel);
+                log = currentItem["No Girese"].ToString() + " " + "No se enviaron los datos a la macro de excel, el archivo esta siendo usado por " + UsuarioOW;
+                CreateLog(log, Sitio, true);
+                System.Threading.Thread.Sleep(5000);
+
+                // KillSpecificExcelFileProcess(RutaExcel); 
+                // log = "Verificando si archivo excel esta abierto";
+            }
 
             try
             {
 
-
                 log = "Obtiendo Parametros";
                 CreateLog(log, Sitio);
                 GetParams(Sitio);
-
-                log = "Verificando si archivo excel esta abierto";
-                CreateLog(log, Sitio);
-                //Mientras el archivo de Excel se encuentra abierto se crea un log informando el usuario que lo tiene bloqueado. Consultar lista con nombre WorkGireses.
-                while (IsFileOpen(RutaExcel, Sitio).Equals(true))
-                {
-                    UsuarioOW = GetExcelFileOwner(RutaExcel);
-
-                    log = currentItem["No Girese"].ToString() + " " + "No se enviaron los datos a la macro de excel, el archivo esta siendo usado por " + UsuarioOW;
-
-                    CreateLog(log, Sitio, true);
-
-                    System.Threading.Thread.Sleep(5000);
-
-                    //using (SPWeb web = site.OpenWeb())
-                    //{
-                    //    SPList list = web.Lists["WorkGireses"];
-                    //    while (list.Items.Count > 5)
-                    //    {
-                    //        list.Items[0].Delete();
-                    //    }
-                    //}
-
-                    // KillSpecificExcelFileProcess(RutaExcel); 
-                    // log = "Verificando si archivo excel esta abierto";
-                }
-
+                
                 log = "Archivo excel NO esta abierto";
                 CreateLog(log, Sitio);
 
@@ -146,7 +136,7 @@ namespace Colpatria.Girese.ERGirese
                 //Abre el archivo y valida el nombre de la Hoja de Excel
                 //                        Open(Filename,UpdateLinks,ReadOnly,Object Format,Password,WriteResPassword,IgnoreReadOnlyRecommended,Origin,Delimiter,Editable,Notify,Converter,AddToMru,Local,CorruptLoad)
                 mWorkBook = oXL.Workbooks.Open(RutaExcel, 0, false, 5,Password_Book, "", false, Microsoft.Office.Interop.Excel.XlPlatform.xlWindows, "", true, false, 0, true, false, false);
-                log = "Libro de excel abierto";
+                log = "Libro de excel abierto NoGireses " + NoGireses.ToString();
                 CreateLog(log, Sitio);
 
                 log = "Buscando hojas del Libro";
@@ -213,6 +203,14 @@ namespace Colpatria.Girese.ERGirese
                 int rowCount = range.Rows.Count;
                 string FP;
 
+                //"Función devuelve el máximo número de la columna del Número del Gireses"
+                Microsoft.Office.Interop.Excel.Range ShtRange1 = mWSheet1.Range["C:C"];
+                Microsoft.Office.Interop.Excel.WorksheetFunction function = oXL.WorksheetFunction;
+                double ultimoid = function.Max(ShtRange1);
+
+                log = "Ultimo id " + ultimoid.ToString();
+                CreateLog(log, Sitio);
+
                 log = "Verificando forma de pago";
                 CreateLog(log, Sitio);
 
@@ -242,12 +240,15 @@ namespace Colpatria.Girese.ERGirese
                         mWSheet1.Cells[rowCount + index, 17] = currentItem["Tipo Cuenta"];
                         mWSheet1.Cells[rowCount + index, 18] = currentItem["No Cuenta"];
                         mWSheet1.Cells[rowCount + index, 22] = currentItem["Cuenta Contable"];
-                        mWSheet1.Cells[rowCount + index, 23] = currentItem["Centro Costos Afectar"];
+                        mWSheet1.Cells[rowCount + index, 23] = currentItem["CentroCostosC"];
                         mWSheet1.Cells[rowCount + index, 24] = currentItem["No Contrato Sourcing"];
                         mWSheet1.Cells[rowCount + index, 25] = currentItem["Observaciones"];
                         mWSheet1.Cells[rowCount + index, 26] = currentItem["RQ Service Manager"];
                         mWSheet1.Cells[rowCount + index, 27] = currentItem["Elaboro Nombre"];
                         mWSheet1.Cells[rowCount + index, 28] = currentItem["TipoMoneda"];
+                        mWSheet1.Cells[rowCount + index, 29] = currentItem["CCHomologadoC"];
+                        mWSheet1.Cells[rowCount + index, 30] = currentItem["Centro Costos Afectar"];
+                        mWSheet1.Cells[rowCount + 1 + index, 3] = ultimoid + 1;
                     }
                 }
                 //Forma de Pago FP = CHEQUE DE GERENCIA
@@ -269,15 +270,19 @@ namespace Colpatria.Girese.ERGirese
                         mWSheet1.Cells[rowCount + index, 12] = currentItem["No Orden"];
                         mWSheet1.Cells[rowCount + index, 13] = currentItem["Acta"];
                         mWSheet1.Cells[rowCount + index, 14] = currentItem["Concepto"];
+                        mWSheet1.Cells[rowCount + index, 18] = currentItem["No Cuenta"];
                         mWSheet1.Cells[rowCount + index, 19] = "x";
                         mWSheet1.Cells[rowCount + index, 20] = currentItem["Ciudad Departamento"];
                         mWSheet1.Cells[rowCount + index, 22] = currentItem["Cuenta Contable"];
-                        mWSheet1.Cells[rowCount + index, 23] = currentItem["Centro Costos Afectar"];
+                        mWSheet1.Cells[rowCount + index, 23] = currentItem["CentroCostosC"];
                         mWSheet1.Cells[rowCount + index, 24] = currentItem["No Contrato Sourcing"];
                         mWSheet1.Cells[rowCount + index, 25] = currentItem["Observaciones"];
                         mWSheet1.Cells[rowCount + index, 26] = currentItem["RQ Service Manager"];
                         mWSheet1.Cells[rowCount + index, 27] = currentItem["Elaboro Nombre"];
                         mWSheet1.Cells[rowCount + index, 28] = currentItem["TipoMoneda"];
+                        mWSheet1.Cells[rowCount + index, 29] = currentItem["CCHomologadoC"];
+                        mWSheet1.Cells[rowCount + index, 30] = currentItem["Centro Costos Afectar"];
+                        mWSheet1.Cells[rowCount + 1 + index, 3] = ultimoid + 1;
                     }
                 }
                 //Forma de Pago FP = PAGO AL EXTERIOR
@@ -299,17 +304,22 @@ namespace Colpatria.Girese.ERGirese
                         mWSheet1.Cells[rowCount + index, 12] = currentItem["No Orden"];
                         mWSheet1.Cells[rowCount + index, 13] = currentItem["Acta"];
                         mWSheet1.Cells[rowCount + index, 14] = currentItem["Concepto"];
+                        mWSheet1.Cells[rowCount + index, 18] = currentItem["No Cuenta"];
                         mWSheet1.Cells[rowCount + index, 21] = "x";
                         mWSheet1.Cells[rowCount + index, 22] = currentItem["Cuenta Contable"];
-                        mWSheet1.Cells[rowCount + index, 23] = currentItem["Centro Costos Afectar"];
+                        mWSheet1.Cells[rowCount + index, 23] = currentItem["CentroCostosC"];
                         mWSheet1.Cells[rowCount + index, 24] = currentItem["No Contrato Sourcing"];
                         mWSheet1.Cells[rowCount + index, 25] = currentItem["Observaciones"];
                         mWSheet1.Cells[rowCount + index, 26] = currentItem["RQ Service Manager"];
                         mWSheet1.Cells[rowCount + index, 27] = currentItem["Elaboro Nombre"];
                         mWSheet1.Cells[rowCount + index, 28] = currentItem["TipoMoneda"];
+                        mWSheet1.Cells[rowCount + index, 29] = currentItem["CCHomologadoC"];
+                        mWSheet1.Cells[rowCount + index, 30] = currentItem["Centro Costos Afectar"];
+                        mWSheet1.Cells[rowCount + 1 + index, 3] = ultimoid + 1;
                     }
                 }
 
+                //
                 log = "Protegiendo Hoja";
                 CreateLog(log, Sitio);
                 mWSheet1.Protect(Password_Sheet);
@@ -374,7 +384,8 @@ namespace Colpatria.Girese.ERGirese
                 {
                     using (SPSite site = new SPSite(sitio))
                     {
-                        using (SPWeb web = site.OpenWeb())
+                
+        using (SPWeb web = site.OpenWeb())
                         {
                             SPList list = web.Lists["WorkGireses"];
 
