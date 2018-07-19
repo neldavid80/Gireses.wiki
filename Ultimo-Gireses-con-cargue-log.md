@@ -103,7 +103,7 @@ namespace Colpatria.Girese.ERGirese
             Sitio = currentItem["URLSitio"].ToString();
             NoGireses = currentItem["No Girese"].ToString();
 
-            string log = "Verificando si archivo excel esta abierto";
+            string log = "Verificando si archivo excel esta abierto " + NoGireses.ToString();
             CreateLog(log, Sitio, true);
 
             //Mientras el archivo de Excel se encuentra abierto se crea un log informando el usuario que lo tiene bloqueado. Consultar lista con nombre WorkGireses.
@@ -114,8 +114,10 @@ namespace Colpatria.Girese.ERGirese
                 CreateLog(log, Sitio, true);
                 System.Threading.Thread.Sleep(5000);
 
+                UploadFile carguelog = new UploadFile();
+                //carga archivo log a la biblioteca de documentos WorkGiresesFile  
+                carguelog.Upload(Path.GetTempPath() + "GiresesLog.txt", Sitio, "WorkGiresesFile");
                 // KillSpecificExcelFileProcess(RutaExcel); 
-                
             }
 
             try
