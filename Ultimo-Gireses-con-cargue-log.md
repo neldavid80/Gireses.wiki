@@ -106,18 +106,17 @@ namespace Colpatria.Girese.ERGirese
             string log = "Verificando si archivo excel esta abierto " + NoGireses.ToString();
             CreateLog(log, Sitio, true);
 
-            //Mientras el archivo de Excel se encuentra abierto se crea un log informando el usuario que lo tiene bloqueado. Consultar lista con nombre WorkGireses.
+            //Mientras el archivo de Excel se encuentra abierto se crea un archivo con el log informando el usuario que lo tiene bloqueado. Consultar biblioteca de documentos con nombre WorkGiresesFile.
             while (IsFileOpen(RutaExcel).Equals(true))
             {
                 UsuarioOW = GetExcelFileOwner(RutaExcel);
-                log ="NoGireses " + currentItem["No Girese"].ToString() + " " + "No se enviaron los datos a la macro de excel, el archivo esta siendo usado por " + UsuarioOW;
+                log ="NoGireses " + currentItem["No Girese"].ToString() + " " + "No se enviaron en este momento los datos a la macro de excel, el archivo esta siendo usado por " + UsuarioOW;
                 CreateLog(log, Sitio, true);
-                System.Threading.Thread.Sleep(5000);
-
-                UploadFile carguelog = new UploadFile();
                 //carga archivo log a la biblioteca de documentos WorkGiresesFile  
+                UploadFile carguelog = new UploadFile(); 
                 carguelog.Upload(Path.GetTempPath() + "GiresesLog.txt", Sitio, "WorkGiresesFile");
-                // KillSpecificExcelFileProcess(RutaExcel); 
+                System.Threading.Thread.Sleep(5000);
+                //KillSpecificExcelFileProcess(RutaExcel); 
             }
 
             try
@@ -361,39 +360,7 @@ namespace Colpatria.Girese.ERGirese
                     Ruta_Book = list.Items[0]["Title"].ToString();
                 }
             }            
-        }
-        //public void CreateLog(string log, string sitio, bool noLog)
-        //{
-
-        //    if (noLog)
-        //    {
-        //        try
-        //        {
-        //            using (SPSite site = new SPSite(sitio))
-        //            {
-
-        //                using (SPWeb web = site.OpenWeb())
-        //                {
-        //                    SPList list = web.Lists.TryGetList("WorkGireses");
-        //                    if (list != null)
-        //                    {
-        //                        SPListItem listItem = list.Items.Add();
-        //                        {
-        //                            listItem["Nombre de tarea"] = log;
-        //                            listItem["Fecha de inicio"] = DateTime.Now;
-        //                            listItem["Fecha de vencimiento"] = DateTime.Now;
-        //                            listItem["Asignado a"] = "";
-        //                            listItem.Update();
-        //                        }
-        //                    }
-        //                }
-
-        //            }
-        //        }
-        //        catch { }
-        //    }
-
-        //}
+        }       
         
         public void CreateLog(string log, string sitio, bool noLog)
         {
